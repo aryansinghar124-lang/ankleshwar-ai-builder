@@ -13,12 +13,28 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ANKLESHWAR AI BUILDER",
+  metadataBase: new URL("https://ankleshwar-ai-builder.vercel.app"),
+  title: "ANKLESHWAR AI BUILDER | AI Website Generator",
+  description:
+    "Build professional business websites with AI using ANKLESHWAR AI BUILDER. Describe your idea, generate a website, preview it on mobile and desktop, and download your HTML.",
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+  openGraph: {
+    title: "ANKLESHWAR AI BUILDER",
+    description:
+      "Create professional business websites with AI. Generate, preview and download your website.",
+    url: "https://ankleshwar-ai-builder.vercel.app/",
+    siteName: "ANKLESHWAR AI BUILDER",
+    type: "website",
+  },
   verification: {
     google: "R7dhHhWntCrye_VwRBj14f88f3fEX1O0Rscx2bMhoCs",
   },
-  description:
-    "Create professional business websites with AI. Describe your idea, generate your website, preview it on mobile and desktop, and download your HTML.",
 };
 
 export default function RootLayout({
