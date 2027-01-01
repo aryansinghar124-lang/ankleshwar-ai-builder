@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Ankleshwar AI Builder | Build Websites with AI",
+  title: "ANKLESHWAR AI BUILDER",
   description:
     "Create professional business websites with AI. Describe your idea, generate your website, preview it on mobile and desktop, and download your HTML.",
 };
