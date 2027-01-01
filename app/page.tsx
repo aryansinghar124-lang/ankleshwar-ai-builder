@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 
 interface SpeechRecognitionAlternativeLike {
   transcript: string;
@@ -50,6 +51,7 @@ export default function Home() {
       SpeechRecognition?: SpeechRecognitionCtor;
       webkitSpeechRecognition?: SpeechRecognitionCtor;
     };
+
     const SpeechCtor = win.SpeechRecognition || win.webkitSpeechRecognition;
 
     if (!SpeechCtor) {
@@ -58,6 +60,7 @@ export default function Home() {
     }
 
     setError("");
+
     const recognition = new SpeechCtor();
     recognition.lang = "hi-IN";
     recognition.interimResults = false;
@@ -84,7 +87,8 @@ export default function Home() {
   };
 
   const handleGenerate = async () => {
-    if (!prompt.trim()) return;
+    if (!prompt.trim() || loading) return;
+
     setLoading(true);
     setError("");
     setCopied(false);
@@ -97,14 +101,20 @@ export default function Home() {
       });
 
       const data = await res.json();
+
       if (!res.ok) {
         setError(data?.error || "Code generate nahi ho paya");
         return;
       }
 
-      setCode(data.code || "");
+      if (!data.code) {
+        setError("AI ne empty website response diya. Dobara try karein.");
+        return;
+      }
+
+      setCode(data.code);
     } catch {
-      setError("Network error");
+      setError("Network error. Internet connection check karein.");
     } finally {
       setLoading(false);
     }
@@ -112,152 +122,261 @@ export default function Home() {
 
   const handleCopy = async () => {
     if (!code) return;
-    await navigator.clipboard.writeText(code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setError("Copy nahi ho paya. Browser clipboard permission check karein.");
+    }
   };
 
   const handleDownload = () => {
     if (!code) return;
+
     const blob = new Blob([code], { type: "text/html;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
+
     a.href = url;
     a.download = "my-website.html";
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    a.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100 p-4 md:p-8">
-      <div className="max-w-6xl mx-auto space-y-6">
-        <div className="space-y-1">
-          <h1 className="text-2xl md:text-3xl font-bold">
-            Ankleshwar AI App & Website Builder
+    <main className="builder-shell">
+      <header className="topbar">
+        <Link href="/" className="brand">
+          <span className="brand-mark">A</span>
+          <span className="brand-copy">
+            <strong>ANKLESHWAR AI</strong>
+            <small>WEBSITE BUILDER</small>
+          </span>
+        </Link>
+
+        <div className="topbar-right">
+          <span className="online-status">
+            <span className="status-dot" />
+            AI BUILDER ACTIVE
+          </span>
+        </div>
+      </header>
+
+      <section className="hero-section">
+        <div className="hero-content">
+          <div className="eyebrow">
+            <span>✦</span> YOUR BUSINESS, POWERED BY AI
+          </div>
+
+          <h1>
+            Build your website.
+            <span>Bring your ideas to life.</span>
           </h1>
-          <p className="text-slate-400 text-sm">
-            Apne mobile se bolkar ya likhkar 10 second mein apni website banayein.
+
+          <p>
+            Apne business ka idea likhein ya bolkar batayein.
+            AI aapke liye professional website generate karega.
           </p>
         </div>
+      </section>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-900 p-4 rounded-xl border border-slate-800">
-          <div className="md:col-span-3">
-            <label className="block text-xs text-slate-400 mb-1">Business Prompt</label>
+      <section className="workspace">
+        <div className="builder-card">
+          <div className="section-heading">
+            <div>
+              <span className="step-label">STEP 01</span>
+              <h2>Describe your website</h2>
+              <p>Apne business ke baare mein detail mein batayein.</p>
+            </div>
+            <span className="sparkle-icon">✧</span>
+          </div>
+
+          <div className="form-field">
+            <label htmlFor="business-prompt">Business prompt</label>
+
             <textarea
-              rows={3}
+              id="business-prompt"
+              rows={5}
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
-              placeholder="Jaise: Ankleshwar mein meri cake shop hai, WhatsApp order aur menu ke saath website banao..."
-              className="w-full rounded-lg bg-slate-950 border border-slate-700 p-3 text-sm outline-none focus:border-emerald-500"
+              placeholder="Example: Ankleshwar mein meri coaching classes hain. Mujhe courses, fees, admission form aur WhatsApp contact ke saath professional website chahiye..."
             />
+
+            <div className="field-footer">
+              <span>Describe your business and requirements</span>
+              <span>{prompt.length} characters</span>
+            </div>
           </div>
 
-          <div>
-            <label className="block text-xs text-slate-400 mb-1">WhatsApp Number (with 91)</label>
-            <input
-              type="text"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm outline-none focus:border-emerald-500"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs text-slate-400 mb-1">Theme Preset</label>
-            <select
-              value={theme}
-              onChange={(e) => setTheme(e.target.value)}
-              className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm outline-none focus:border-emerald-500"
-            >
-              <option value="modern">Modern Clean</option>
-              <option value="warm-bakery">Warm Bakery / Cafe</option>
-              <option value="industrial-bold">Industrial Bold (GIDC)</option>
-            </select>
-          </div>
-
-          <div className="flex items-end gap-2">
+          <div className="voice-row">
             <button
               type="button"
               onClick={handleVoiceInput}
-              className={`rounded-lg px-3 py-2.5 text-sm font-medium border transition ${
-                listening
-                  ? "bg-amber-500/20 border-amber-400 text-amber-200"
-                  : "bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-100"
-              }`}
+              className={`voice-button ${listening ? "is-listening" : ""}`}
+              aria-pressed={listening}
             >
-              {listening ? "Sun raha hai..." : "Bolkar Likhein"}
+              <span className="button-icon">{listening ? "◉" : "🎙"}</span>
+              {listening ? "Listening..." : "Bolkar Likhein"}
             </button>
-            <button
-              type="button"
-              onClick={handleGenerate}
-              disabled={loading}
-              className="flex-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-semibold py-2.5 px-4 transition"
-            >
-              {loading ? "Ban raha hai..." : "Website Banayein"}
-            </button>
+            <span className="voice-hint">
+              {listening ? "Hindi voice recognition active" : "Hindi voice typing available"}
+            </span>
           </div>
+
+          <div className="form-divider" />
+
+          <div className="form-grid">
+            <div className="form-field">
+              <label htmlFor="whatsapp-number">WhatsApp number</label>
+              <input
+                id="whatsapp-number"
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="91XXXXXXXXXX"
+              />
+              <span className="input-hint">Include country code 91</span>
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="theme-preset">Website theme</label>
+              <select
+                id="theme-preset"
+                value={theme}
+                onChange={(e) => setTheme(e.target.value)}
+              >
+                <option value="modern">Modern Clean</option>
+                <option value="warm-bakery">Warm Bakery / Cafe</option>
+                <option value="industrial-bold">Industrial Bold (GIDC)</option>
+              </select>
+              <span className="input-hint">Choose your visual style</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleGenerate}
+            disabled={loading || !prompt.trim()}
+            className="generate-button"
+          >
+            {loading ? (
+              <>
+                <span className="loading-spinner" />
+                Creating your website...
+              </>
+            ) : (
+              <>
+                Generate My Website <span>✦</span>
+              </>
+            )}
+          </button>
+
+          {error && (
+            <div className="error-message" role="alert">
+              <span>!</span> {error}
+            </div>
+          )}
+
+          <p className="privacy-note">
+            ✦ Your idea is sent securely to the AI generation API.
+          </p>
         </div>
 
-        {error && (
-          <div className="rounded-lg bg-red-950/60 border border-red-700 text-red-200 px-4 py-3 text-sm">
-            {error}
+        <aside className="info-card">
+          <div className="info-icon">✧</div>
+          <span className="step-label">YOUR AI WORKSPACE</span>
+          <h3>From idea to website.</h3>
+          <p>
+            Create a professional online presence for your business without
+            writing website code manually.
+          </p>
+
+          <div className="feature-list">
+            <div><span>01</span> Describe your business</div>
+            <div><span>02</span> Generate with AI</div>
+            <div><span>03</span> Preview your website</div>
+            <div><span>04</span> Download your HTML</div>
           </div>
-        )}
 
-        {code && (
-          <div className="space-y-3 bg-slate-900 p-4 rounded-xl border border-slate-800">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setViewMode("desktop")}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium ${
-                    viewMode === "desktop" ? "bg-slate-100 text-slate-950" : "bg-slate-800 text-slate-300"
-                  }`}
-                >
-                  Desktop
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode("mobile")}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium ${
-                    viewMode === "mobile" ? "bg-slate-100 text-slate-950" : "bg-slate-800 text-slate-300"
-                  }`}
-                >
-                  Mobile
-                </button>
-              </div>
+          <div className="info-bottom">
+            <span className="status-dot" />
+            Ready for your next idea
+          </div>
+        </aside>
+      </section>
 
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={handleCopy}
-                  className="px-3 py-1.5 rounded-lg text-xs bg-slate-800 hover:bg-slate-700"
-                >
-                  {copied ? "Copied" : "Copy HTML"}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDownload}
-                  className="px-3 py-1.5 rounded-lg text-xs bg-emerald-600 hover:bg-emerald-500 text-white"
-                >
-                  Download HTML
-                </button>
-              </div>
+      {code && (
+        <section className="preview-section">
+          <div className="preview-heading">
+            <div>
+              <span className="step-label">STEP 02</span>
+              <h2>Your website preview</h2>
+              <p>Your generated website is ready to explore.</p>
             </div>
 
-            <div className="bg-slate-950 p-3 rounded-lg overflow-x-auto">
-              <iframe
-                title="Generated Website Preview"
-                srcDoc={code}
-                className={`h-[600px] bg-white rounded-md border border-slate-800 transition-all ${
-                  viewMode === "mobile" ? "w-[390px] mx-auto block" : "w-full"
-                }`}
-              />
+            <div className="preview-actions">
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="secondary-button"
+              >
+                {copied ? "✓ Copied" : "Copy HTML"}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDownload}
+                className="download-button"
+              >
+                ↓ Download HTML
+              </button>
             </div>
           </div>
-        )}
-      </div>
+
+          <div className="preview-toolbar">
+            <div className="preview-tabs">
+              <button
+                type="button"
+                onClick={() => setViewMode("desktop")}
+                className={viewMode === "desktop" ? "active" : ""}
+              >
+                ▣ Desktop
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setViewMode("mobile")}
+                className={viewMode === "mobile" ? "active" : ""}
+              >
+                ▯ Mobile
+              </button>
+            </div>
+
+            <span className="preview-ready">
+              <span className="status-dot" /> Preview ready
+            </span>
+          </div>
+
+          <div className="preview-stage">
+            <iframe
+              title="Generated Website Preview"
+              srcDoc={code}
+              sandbox="allow-scripts allow-forms allow-popups"
+              className={`website-frame ${viewMode === "mobile" ? "mobile-frame" : ""}`}
+            />
+          </div>
+        </section>
+      )}
+
+      <footer className="builder-footer">
+        <span>ANKLESHWAR AI BUILDER</span>
+        <span>Built for ideas. Designed for business. ✦</span>
+      </footer>
     </main>
   );
 }
