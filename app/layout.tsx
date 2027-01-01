@@ -14,6 +14,9 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "ANKLESHWAR AI BUILDER",
+  verification: {
+    google: "R7dhHhWntCrye_VwRBj14f88f3fEX1O0Rscx2bMhoCs",
+  },
   description:
     "Create professional business websites with AI. Describe your idea, generate your website, preview it on mobile and desktop, and download your HTML.",
 };
